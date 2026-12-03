@@ -1,0 +1,81 @@
+# ---------- Unity 生成目录（绝对不要提交） ----------
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+
+# 构建产物 / 打包文件
+*.apk
+*.aab
+*.unitypackage
+*.app
+*.zip
+
+# ---------- IDE / 工程文件（Unity 会自动重建） ----------
+*.csproj
+*.unityproj
+*.sln
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+.vs/
+.idea/
+.vscode/
+
+# ---------- Unity 崩溃报告 / 缓存 ----------
+sysinfo.txt
+crashlytics-build.properties
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+
+# ---------- Addressables 自动生成的二进制 ----------
+/[Aa]ssets/[Aa]ddressable[Aa]ssets[Dd]ata/*/*.bin*
+
+# ---------- 系统垃圾 ----------
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 注意：Assets 下的 .meta 必须提交，不要忽略
+!/[Aa]ssets/**/*.meta
+
+# ---------- 只发布代码：以下资源不进入仓库 ----------
+/Assets/Art/
+/Assets/Music/
+/Assets/TextMesh Pro/
+/Assets/Prefab/
+/Assets/Scenes/
+/Assets/Resources/
+/Assets/Shader/
+/Assets/Material/
+/Assets/Language/
+/Assets/Configs/
+/Assets/URP/
+/Assets/AddressableAssetsData/
+/Assets/Plugins/Demigiant/
+/Assets/Art.meta
+/Assets/Music.meta
+/Assets/TextMesh Pro.meta
+/Assets/Prefab.meta
+/Assets/Scenes.meta
+/Assets/Resources.meta
+/Assets/Shader.meta
+/Assets/Material.meta
+/Assets/Language.meta
+/Assets/Configs.meta
+/Assets/URP.meta
+/Assets/AddressableAssetsData.meta
+/Assets/Plugins/Demigiant.meta

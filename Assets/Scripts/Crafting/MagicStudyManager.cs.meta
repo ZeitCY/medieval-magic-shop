@@ -1,0 +1,32 @@
+fileFormatVersion: 2
+guid: 9e3f2e107138d2f46bf914640faf8fc7
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - connectionManager: {instanceID: 0}
+  - property1: {instanceID: 0}
+  - property2: {instanceID: 0}
+  - fire: {fileID: 21300000, guid: 844495f963417e34387295b21a27985d, type: 3}
+  - water: {instanceID: 0}
+  - air: {instanceID: 0}
+  - earth: {instanceID: 0}
+  - defaultProperty: {instanceID: 0}
+  - selectButtonTrans: {instanceID: 0}
+  - selectButtonPrefab: {instanceID: 0}
+  - magicStick: {instanceID: 0}
+  - finishButton: {instanceID: 0}
+  - reDrawButton: {instanceID: 0}
+  - elementPrefab: {instanceID: 0}
+  - passTooltip: {instanceID: 0}
+  - startTooltip: {instanceID: 0}
+  - courseTooltip: {instanceID: 0}
+  - passText: {instanceID: 0}
+  - exitText: {instanceID: 0}
+  - menuTooltip: {instanceID: 0}
+  - magicStudyMenu: {instanceID: 0}
+  executionOrder: 200
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
