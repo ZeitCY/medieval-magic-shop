@@ -49,7 +49,7 @@
 | Unity | **2022.3.42f1c1**（China 版） |
 | 渲染 | URP 14.0.11（2D Renderer） |
 | 文本 | TextMeshPro 3.0.6 |
-| 本地化 | Unity Localization 1.5.3 + Addressables |
+| 本地化 | Unity Localization 1.5.3（底层依赖 Addressables 1.22.2） |
 | 补间动画 | DOTween（Demigiant） |
 | 2D 发光 | SpriteGlow（Elringus） |
 | 输入 | 旧版 Input Manager（`activeInputHandler = 0`） |
@@ -212,7 +212,8 @@ None → VisitorEnter → VisitorWait → （施法）→ VisitorExit → 下一
 ### 6.4 本地化
 
 - 表：`UI_Texts`、`Magic_Texts`、`Floating_Texts`、`NPC_Talk`，对应 简中 / 英 / 日 / 俄 四套语言资源。
-- **注意**：本项目**不使用** `LocalizedString.GetLocalizedString()`。它内部无条件调用 Addressables 的 `WaitForCompletion()`，在 WebGL 上会抛 `WebGLPlayer does not support synchronous Addressable loading`。
+- **Addressables 是间接依赖**：工程没有手写 Addressables API，`com.unity.addressables` 是由 Localization 引入的传递依赖（`packages-lock.json` 里 depth = 1）；`Assets/AddressableAssetsData` 下的分组也都是 Localization 自动创建的（`Localization-Locales`、`Localization-String-Tables-*`）。真正被用到的只有「按平台打表」这一层。
+- **注意**：本项目**不直接调用** `LocalizedString.GetLocalizedString()`。它内部无条件调用 Addressables 的 `WaitForCompletion()`，在 WebGL 上会抛 `WebGLPlayer does not support synchronous Addressable loading`。
 - 统一改用 `L10n.Get(LocalizedString)`：启动时 `LocalizationWarmup` 把所有语言的所有表异步加载并灌进内存字典，运行时只做字典查询，取不到时显示 key 并打警告，不会中断游戏逻辑。
 
 ### 6.5 音频
@@ -225,23 +226,71 @@ None → VisitorEnter → VisitorWait → （施法）→ VisitorExit → 下一
 | --- | --- |
 | 浏览器禁止用户手势前播放音频 | 首次点击后再播 BGM（`PlayMainBgm`） |
 | 右键会弹出浏览器菜单（施法依赖右键） | `Assets/Plugins/WebGL/WebGLInputSetup.jslib` 在画布上 `preventDefault` |
-| 同步加载 Addressables 抛异常 | 预热 + `L10n` 内存查表 |
+| Localization 同步取词抛异常（底层是 Addressables） | 预热 + `L10n` 内存查表 |
 | 构建压缩 | 固定 **Gzip**（itch 的 CDN 只对 `.gz` 自动加 `Content-Encoding`） |
 | 退出按钮 | WebGL 下自动隐藏（没有进程可退） |
 
+
 ## 7. 如何运行
 
-1. Unity Hub 安装 **2022.3.42f1c1**，并勾选 **WebGL Build Support**（只做 Windows 构建则选 Windows Build Support）。
-2. 用该版本打开工程根目录。
-3. 打开 `Assets/Scenes/StartScene.unity`，点 Play。
+先说最容易被坑的一点：**本仓库是「源码 + 工程配置」的节选**。`.gitignore` 里明确排除了
+`Scenes/`、`Prefab/`、`Art/`、`Music/`、`Configs/`、`Language/`、`URP/`、`Resources/`、`Shader/`、
+`Material/`、`TextMesh Pro/` 和 `Plugins/Demigiant/`（DOTween）。
+所以 **clone 下来不能直接点 Play**——这是有意的（美术与音乐涉及第三方授权与 AI 占位素材，不外发）。
+按你的目的选下面三条路之一。
 
-> 编辑器里 Play 不会出现 WebGL 的“点击开始”界面（启动门已按需求移除），桌面版直接从主菜单开始。
+### 7.1 只想玩：浏览器直接开
+
+**[▶ 在 itch.io 试玩](https://zeitcy.itch.io/medieval-shopkeeping-arcane-studies)**
+
+WebGL 版，桌面浏览器打开即可，无需安装、无需登录。移动端未适配（核心操作依赖鼠标右键与滚轮）。
+
+### 7.2 只想读代码：不需要打开 Unity
+
+| 想知道什么 | 从这里开始 |
+| --- | --- |
+| 一天是怎么跑起来的 | `Assets/Scripts/manage/OperateManager.cs` —— `ManageState` 状态机 + `LoadDay` / `NextDay` / `CaptureDayStart` |
+| 施法怎么判定、报酬怎么分三档 | `Assets/Scripts/Core/MagicStick.cs` → `Assets/Scripts/manage/VisitorState.cs` 的 `ReceivingMagic` |
+| 存档与防刷回滚 | `Assets/Scripts/Save/SaveManager.cs` + `OperateManager.CaptureDayStart()`（第 664 行） |
+| 为什么要绕开官方本地化 API | `Assets/Scripts/Core/L10n.cs` + `Assets/Scripts/Core/LocalizationWarmup.cs` |
+| WebGL 踩了哪些坑 | `Assets/Scripts/Core/WebGLInputSetup.cs` + `Assets/Plugins/WebGL/WebGLInputSetup.jslib` |
+| 一天的时间线（时序图） | 本文 §5.2 |
+
+### 7.3 想在本机打开工程：补一个插件后能编译，但场景是空的
+
+1. Unity Hub 安装 **2022.3.42f1c1**，勾选 **WebGL Build Support**（只在桌面跑就再加 Windows Build Support）。
+2. 用该版本打开仓库根目录，等首次导入完成（约 2–5 分钟）。
+3. 补上 **DOTween**（见下表），之后脚本应能全部编译通过；但 **Project 窗口里没有 `Scenes/`，
+   双击任何场景都是空的**——这是预期行为，不是你环境坏了。
+
+`Packages/manifest.json` 已声明依赖，打开时自动拉取：
+
+| 包 | 版本 | 用途 |
+| --- | --- | --- |
+| `com.unity.render-pipelines.universal` | 14.0.11 | 2D URP 渲染 |
+| `com.unity.localization` | 1.5.3 | 本地化 |
+| `com.unity.addressables` | 1.22.2 | Localization 的传递依赖 |
+| `com.unity.textmeshpro` | 3.0.6 | 文本 |
+
+**需要你自己补的两样**：
+
+- **DOTween**（Demigiant）——`Assets/Scripts` 里大量 `using DG.Tweening`，缺了会一片编译错误。
+  导入后执行 `Tools → Demigiant → DOTween Utility Panel → Setup DOTween`。
+- **TextMesh Pro Essential Resources**——首次用到 TMP 时按弹窗 `Import TMP Essentials`。
+
+如果编译器还报别的第三方命名空间缺失（例如 2D 发光相关），按报错里的命名空间名去补对应插件即可。
+
+### 7.4 想完整跑起来 / 想构建
+
+需要作者本地那份完整工程（含全部场景、预制体、SO 配置、美术与音频）。
+因为美术与音乐含第三方授权与 AI 占位素材，**不随仓库外发**；需要评估可联系作者单独提供。
+拿到完整工程后，构建与发布流程见 §8。
 
 ## 8. 构建与发布
 
 ### 8.1 编辑器内
 
-菜单 `Tools/发布/构建 WebGL`：自动切平台 → 应用 Gzip / IL2CPP 等设置 → 按 WebGL 重出 Addressables → 构建到 `Builds/WebGL`，并写 `build-report.json`。
+菜单 `Tools/发布/构建 WebGL`：自动切平台 → 应用 Gzip / IL2CPP 等设置 → 按 WebGL 重出本地化表所在的 Addressables 资源 → 构建到 `Builds/WebGL`，并写 `build-report.json`。
 
 ### 8.2 命令行（推荐，需先关闭编辑器）
 

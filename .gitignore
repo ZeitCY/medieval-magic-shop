@@ -79,3 +79,7 @@ desktop.ini
 /Assets/URP.meta
 /Assets/AddressableAssetsData.meta
 /Assets/Plugins/Demigiant.meta
+
+# 截图/录屏不发布
+/shots/
+
