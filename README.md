@@ -211,7 +211,8 @@ None → VisitorEnter → VisitorWait → （施法）→ VisitorExit → 下一
 
 ### 6.4 本地化
 
-- 表：`UI_Texts`、`Magic_Texts`、`Floating_Texts`、`NPC_Talk`，对应 简中 / 英 / 日 / 俄 四套语言资源。
+- 四张表：`UI_Texts`（33 条）、`Magic_Texts`（24 条）、`NPC_Talk`（15 条）、`Floating_Texts`（4 条），合计 **76 条文本**。
+- 工程里建了 简中 / 英 / 日 / 俄 **4 个 locale**，但**只有中英完成了翻译**（各 76 条）；日 / 俄 目前是占位的空表，条目待补。
 - **Addressables 是间接依赖**：工程没有手写 Addressables API，`com.unity.addressables` 是由 Localization 引入的传递依赖（`packages-lock.json` 里 depth = 1）；`Assets/AddressableAssetsData` 下的分组也都是 Localization 自动创建的（`Localization-Locales`、`Localization-String-Tables-*`）。真正被用到的只有「按平台打表」这一层。
 - **注意**：本项目**不直接调用** `LocalizedString.GetLocalizedString()`。它内部无条件调用 Addressables 的 `WaitForCompletion()`，在 WebGL 上会抛 `WebGLPlayer does not support synchronous Addressable loading`。
 - 统一改用 `L10n.Get(LocalizedString)`：启动时 `LocalizationWarmup` 把所有语言的所有表异步加载并灌进内存字典，运行时只做字典查询，取不到时显示 key 并打警告，不会中断游戏逻辑。
@@ -312,7 +313,7 @@ Unity.exe -batchmode -projectPath <工程路径> -buildTarget WebGL `
 
 - 美术为 AI 占位素材，持续替换中；
 - Demo 内容到第 4 天结束，后续关卡与访客数据在 `Assets/Configs` 中以 ScriptableObject 配置；
-- 本地化已有 4 套表，但部分条目仍在补译；
+- 本地化：4 个 locale 已接入，中英已翻译（各 76 条），日 / 俄 仍是空表，待补译；
 - 移动端未适配（核心操作依赖右键与滚轮）。
 
 ## 10. 许可证
